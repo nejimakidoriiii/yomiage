@@ -1,0 +1,24 @@
+{
+  "name": "yomiage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read Japanese text aloud from the command line",
+  "license": "BSD-2-Clause",
+  "bin": {
+    "yomiage": "bin/yomiage.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node --check bin/yomiage.mjs && node --check src/synthesis.mjs && node --check src/playback.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "chibi-runtime": "0.8.0"
+  }
+}
