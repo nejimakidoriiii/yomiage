@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node --check bin/yomiage.mjs && node --check src/synthesis.mjs && node --check src/playback.mjs",
+    "build": "node --check bin/yomiage.mjs && node --check src/cache.mjs && node --check src/synthesis.mjs && node --check src/playback.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

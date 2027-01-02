@@ -7,8 +7,9 @@ import { playAudio } from '../src/playback.mjs';
 test('synthesizes the requested sentence with the existing model', async () => {
   const model = 'data:text/javascript,' + encodeURIComponent(`
     import assert from 'node:assert/strict';
-    export async function load(model) {
-      assert.equal(model, 'chibi-tts');
+    export async function load(model, { reader }) {
+      assert.equal(new TextDecoder().decode(model), 'chibi-tts');
+      assert.equal(reader, 'reader');
       return {
         speak(text) {
           assert.equal(text, '読み上げます。');
@@ -17,14 +18,7 @@ test('synthesizes the requested sentence with the existing model', async () => {
       };
     }
   `);
-  register('data:text/javascript,' + encodeURIComponent(`
-    export function resolve(specifier, context, nextResolve) {
-      if (specifier === 'chibi-runtime/tts') {
-        return { url: ${JSON.stringify(model)}, shortCircuit: true };
-      }
-      return nextResolve(specifier, context);
-    }
-  `));
+  register(new URL('./model-hook.mjs', import.meta.url), { data: model });
   const { synthesize } = await import('../src/synthesis.mjs');
 
   assert.deepEqual(await synthesize('読み上げます。'), {
