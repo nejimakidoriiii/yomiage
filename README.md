@@ -6,7 +6,7 @@
 
 - Node.js 22以上とnpm
 - ALSAの `aplay`（Ubuntu/Debianでは `alsa-utils` パッケージ）と、再生可能な既定の音声出力デバイス
-- chibi-runtimeがモデルと辞書を取得するためのHugging Faceへのネットワーク接続
+- Hugging Faceへのネットワーク接続（初回とモデル・辞書の再取得時のみ）
 
 ## インストール
 
@@ -21,7 +21,9 @@ npm link
 
 ## モデルの準備
 
-モデルや辞書の手動ダウンロードは不要です。実行時にchibi-runtimeが、バージョン0.8.0のカタログで指定された既存の `chibi-tts` と日本語の読みを処理する `chibi-yomi`、辞書をHugging Faceから取得し、整合性を確認します。Node.jsでは実行ごとに取得するため、各実行時に接続できる状態にしてください。読み上げる文章はローカルで処理します。
+初回の読み上げ時に、音声合成用の `chibi-tts`、日本語の読みを推定する `chibi-yomi`、辞書 `words.tsv` をHugging Faceから取得します。保存先は `~/.cache/yomiage/models/` です。`XDG_CACHE_HOME` に絶対パスを指定している場合は、その下の `yomiage/models/` に保存します。
+
+次回からは保存したファイルを使い、オフラインで読み上げられます。実行時に各ファイルのサイズとSHA-256をchibi-runtimeのカタログと照合し、不足しているファイルや一致しないファイルだけを再取得します。読み上げる文章はローカルで処理します。
 
 ## 使用例
 

@@ -20,7 +20,8 @@ function moduleUrl(source) {
 
 const tts = moduleUrl(`
   import { appendFileSync } from 'node:fs';
-  export async function load(model) {
+  export async function load(bytes) {
+    const model = new TextDecoder().decode(bytes);
     appendFileSync('synthesis.jsonl', JSON.stringify({ model }) + '\\n');
     if (process.env.YOMIAGE_TEST_SYNTHESIS_FAILURE === '1') {
       throw new Error('Model load failed');
@@ -37,17 +38,10 @@ const tts = moduleUrl(`
     };
   }
 `);
-const hook = moduleUrl(`
-  export function resolve(specifier, context, nextResolve) {
-    if (specifier === 'chibi-runtime/tts') {
-      return { url: ${JSON.stringify(tts)}, shortCircuit: true };
-    }
-    return nextResolve(specifier, context);
-  }
-`);
+const hook = new URL('./model-hook.mjs', import.meta.url).href;
 const preload = moduleUrl(`
   import { register } from 'node:module';
-  register(${JSON.stringify(hook)});
+  register(${JSON.stringify(hook)}, { data: ${JSON.stringify(tts)} });
 `);
 
 const player = `#!/usr/bin/env node
