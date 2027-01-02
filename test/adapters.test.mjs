@@ -4,27 +4,31 @@ import { register, syncBuiltinESMExports } from 'node:module';
 import { test } from 'node:test';
 import { playAudio } from '../src/playback.mjs';
 
-test('synthesizes the requested sentence with the existing model', async () => {
+test('uses the existing model for listing and synthesis', async () => {
   const model = 'data:text/javascript,' + encodeURIComponent(`
     import assert from 'node:assert/strict';
     export async function load(model, { reader }) {
       assert.equal(new TextDecoder().decode(model), 'chibi-tts');
       assert.equal(reader, 'reader');
       return {
-        speak(text) {
+        voices: ['default', 'mio'],
+        speak(text, options) {
           assert.equal(text, '読み上げます。');
+          assert.equal(options, undefined);
           return { audio: Float32Array.of(0.25, -0.25), sampleRate: 24000, phonemes: [] };
         },
       };
     }
   `);
   register(new URL('./model-hook.mjs', import.meta.url), { data: model });
-  const { synthesize } = await import('../src/synthesis.mjs');
+  const { listVoices, synthesize, SynthesisSelectionError } = await import('../src/synthesis.mjs');
 
-  assert.deepEqual(await synthesize('読み上げます。'), {
+  assert.deepEqual(await listVoices(undefined), ['default', 'mio']);
+  assert.deepEqual(await synthesize('読み上げます。', {}), {
     audio: Float32Array.of(0.25, -0.25),
     sampleRate: 24000,
   });
+  await assert.rejects(synthesize('読み上げます。', { voiceName: 'unregistered' }), SynthesisSelectionError);
 });
 
 test('feeds clipped little-endian signed 16-bit mono PCM at the supplied rate', (t) => {
